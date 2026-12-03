@@ -12,6 +12,7 @@ Web app (PWA) truyện tiếng Anh cho bé mầm non: tranh động, giọng AI 
 ## Lệnh
 - `./build.sh`: tạo lại audio sau khi sửa truyện
 - `./serve.sh`: chạy thử ở http://localhost:8765
+- `./deploy.sh`: đưa lên https://loanpham9592.github.io/be-doc-tieng-anh/ (tài khoản loanpham9592)
 
 ## Thêm truyện mới
 1. Thêm truyện vào `stories.src.json` (mỗi trang 1–2 câu ngắn)
