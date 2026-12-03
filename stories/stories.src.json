@@ -1,7 +1,13 @@
 {
   "voices": {
-    "female": { "id": "af_heart", "label": "Cô giáo" },
-    "male": { "id": "am_michael", "label": "Thầy giáo" }
+    "female": {
+      "id": "af_heart",
+      "label": "Cô giáo"
+    },
+    "male": {
+      "id": "am_michael",
+      "label": "Thầy giáo"
+    }
   },
   "speed": 0.82,
   "feedback": {
@@ -16,11 +22,28 @@
       "titleVi": "Mèo Mimi",
       "color": "#FFB547",
       "pages": [
-        { "text": "This is Mimi. Mimi is a little cat.", "vi": "Đây là Mimi. Mimi là một chú mèo nhỏ.", "scene": "mimi1" },
-        { "text": "Mimi sees a red ball.", "vi": "Mimi nhìn thấy một quả bóng đỏ.", "scene": "mimi2" },
-        { "text": "Mimi runs and jumps!", "vi": "Mimi chạy và nhảy!", "scene": "mimi3" },
-        { "text": "Mimi is happy. Meow!", "vi": "Mimi rất vui. Meo meo!", "scene": "mimi4" }
-      ]
+        {
+          "text": "This is Mimi. Mimi is a little cat.",
+          "vi": "Đây là Mimi. Mimi là một chú mèo nhỏ.",
+          "scene": "mimi1"
+        },
+        {
+          "text": "Mimi sees a red ball.",
+          "vi": "Mimi nhìn thấy một quả bóng đỏ.",
+          "scene": "mimi2"
+        },
+        {
+          "text": "Mimi runs and jumps!",
+          "vi": "Mimi chạy và nhảy!",
+          "scene": "mimi3"
+        },
+        {
+          "text": "Mimi is happy. Meow!",
+          "vi": "Mimi rất vui. Meo meo!",
+          "scene": "mimi4"
+        }
+      ],
+      "type": "story"
     },
     {
       "id": "duck",
@@ -28,11 +51,321 @@
       "titleVi": "Vịt Con",
       "color": "#4FC3F7",
       "pages": [
-        { "text": "Look! A little yellow duck.", "vi": "Nhìn kìa! Một chú vịt con màu vàng.", "scene": "duck1" },
-        { "text": "The duck sees a big pond.", "vi": "Vịt con nhìn thấy một cái ao lớn.", "scene": "duck2" },
-        { "text": "Splash! The duck can swim.", "vi": "Tõm! Vịt con biết bơi.", "scene": "duck3" },
-        { "text": "Good night, little duck.", "vi": "Chúc ngủ ngon, vịt con.", "scene": "duck4" }
+        {
+          "text": "Look! A little yellow duck.",
+          "vi": "Nhìn kìa! Một chú vịt con màu vàng.",
+          "scene": "duck1"
+        },
+        {
+          "text": "The duck sees a big pond.",
+          "vi": "Vịt con nhìn thấy một cái ao lớn.",
+          "scene": "duck2"
+        },
+        {
+          "text": "Splash! The duck can swim.",
+          "vi": "Tõm! Vịt con biết bơi.",
+          "scene": "duck3"
+        },
+        {
+          "text": "Good night, little duck.",
+          "vi": "Chúc ngủ ngon, vịt con.",
+          "scene": "duck4"
+        }
+      ],
+      "type": "story"
+    },
+    {
+      "id": "me1",
+      "type": "talk",
+      "topic": "me",
+      "level": 1,
+      "title": "About Me",
+      "titleVi": "Giới thiệu bản thân",
+      "color": "#FF8FAB",
+      "pages": [
+        {
+          "text": "Hello! My name is Bin.",
+          "vi": "Xin chào! Tên tớ là Bin.",
+          "scene": "t:hello"
+        },
+        {
+          "text": "I am four.",
+          "vi": "Tớ bốn tuổi.",
+          "scene": "t:cake4"
+        },
+        {
+          "text": "I like cats.",
+          "vi": "Tớ thích mèo.",
+          "scene": "t:cat"
+        },
+        {
+          "text": "Thank you!",
+          "vi": "Cảm ơn mọi người!",
+          "scene": "t:thanks"
+        }
+      ]
+    },
+    {
+      "id": "me2",
+      "type": "talk",
+      "topic": "me",
+      "level": 2,
+      "title": "About Me",
+      "titleVi": "Giới thiệu bản thân",
+      "color": "#FF8FAB",
+      "pages": [
+        {
+          "text": "Hello, everyone! My name is Bin.",
+          "vi": "Xin chào mọi người! Tên tớ là Bin.",
+          "scene": "t:hello"
+        },
+        {
+          "text": "I am four years old. I go to kindergarten.",
+          "vi": "Tớ bốn tuổi. Tớ đi học mẫu giáo.",
+          "scene": "t:school"
+        },
+        {
+          "text": "I like red. I like apples too.",
+          "vi": "Tớ thích màu đỏ. Tớ cũng thích táo.",
+          "scene": "t:apple"
+        },
+        {
+          "text": "I love my family. Thank you for listening!",
+          "vi": "Tớ yêu gia đình tớ. Cảm ơn mọi người đã lắng nghe!",
+          "scene": "t:family"
+        }
+      ]
+    },
+    {
+      "id": "me3",
+      "type": "talk",
+      "topic": "me",
+      "level": 3,
+      "title": "About Me",
+      "titleVi": "Giới thiệu bản thân",
+      "color": "#FF8FAB",
+      "pages": [
+        {
+          "text": "Good morning, everyone! Let me tell you about me. My name is Bin.",
+          "vi": "Chào buổi sáng mọi người! Để tớ kể về tớ nhé. Tên tớ là Bin.",
+          "scene": "t:hello"
+        },
+        {
+          "text": "I am five years old. I live in Hanoi with my mom and dad.",
+          "vi": "Tớ năm tuổi. Tớ sống ở Hà Nội cùng bố mẹ.",
+          "scene": "t:family"
+        },
+        {
+          "text": "My favorite color is blue, and my favorite food is noodles.",
+          "vi": "Màu tớ thích nhất là xanh dương, món tớ thích nhất là mì.",
+          "scene": "t:noodles"
+        },
+        {
+          "text": "When I grow up, I want to be a doctor. Thank you!",
+          "vi": "Lớn lên tớ muốn làm bác sĩ. Cảm ơn mọi người!",
+          "scene": "t:doctor"
+        }
+      ]
+    },
+    {
+      "id": "fruit1",
+      "type": "talk",
+      "topic": "fruit",
+      "level": 1,
+      "title": "My Fruits",
+      "titleVi": "Giới thiệu hoa quả",
+      "color": "#69DB7C",
+      "pages": [
+        {
+          "text": "This is an apple.",
+          "vi": "Đây là quả táo.",
+          "scene": "t:apple"
+        },
+        {
+          "text": "It is red.",
+          "vi": "Nó màu đỏ.",
+          "scene": "t:apple"
+        },
+        {
+          "text": "I like apples.",
+          "vi": "Tớ thích táo.",
+          "scene": "t:applebite"
+        },
+        {
+          "text": "Yummy!",
+          "vi": "Ngon quá!",
+          "scene": "t:yummy"
+        }
+      ]
+    },
+    {
+      "id": "fruit2",
+      "type": "talk",
+      "topic": "fruit",
+      "level": 2,
+      "title": "My Fruits",
+      "titleVi": "Giới thiệu hoa quả",
+      "color": "#69DB7C",
+      "pages": [
+        {
+          "text": "Hello! Today I will talk about fruits.",
+          "vi": "Xin chào! Hôm nay tớ sẽ nói về hoa quả.",
+          "scene": "t:basket"
+        },
+        {
+          "text": "This is a banana. It is long and yellow.",
+          "vi": "Đây là quả chuối. Nó dài và màu vàng.",
+          "scene": "t:banana"
+        },
+        {
+          "text": "This is an orange. It is round.",
+          "vi": "Đây là quả cam. Nó tròn.",
+          "scene": "t:orange"
+        },
+        {
+          "text": "I like fruits. Thank you!",
+          "vi": "Tớ thích hoa quả. Cảm ơn mọi người!",
+          "scene": "t:thanks"
+        }
+      ]
+    },
+    {
+      "id": "fruit3",
+      "type": "talk",
+      "topic": "fruit",
+      "level": 3,
+      "title": "My Fruits",
+      "titleVi": "Giới thiệu hoa quả",
+      "color": "#69DB7C",
+      "pages": [
+        {
+          "text": "Hello, everyone! Let me show you my fruit basket.",
+          "vi": "Xin chào mọi người! Để tớ cho các bạn xem giỏ hoa quả của tớ.",
+          "scene": "t:basket"
+        },
+        {
+          "text": "Here is a watermelon. It is green outside and red inside.",
+          "vi": "Đây là quả dưa hấu. Bên ngoài màu xanh, bên trong màu đỏ.",
+          "scene": "t:watermelon"
+        },
+        {
+          "text": "These are grapes. They are small, purple and sweet.",
+          "vi": "Đây là chùm nho. Quả nho nhỏ, màu tím và ngọt.",
+          "scene": "t:grapes"
+        },
+        {
+          "text": "Fruits are good for us. Let's eat more fruits! Thank you!",
+          "vi": "Hoa quả tốt cho chúng ta. Hãy ăn nhiều hoa quả nhé! Cảm ơn mọi người!",
+          "scene": "t:basket"
+        }
+      ]
+    },
+    {
+      "id": "animal1",
+      "type": "talk",
+      "topic": "animal",
+      "level": 1,
+      "title": "Animals",
+      "titleVi": "Giới thiệu động vật",
+      "color": "#FFA94D",
+      "pages": [
+        {
+          "text": "This is a dog.",
+          "vi": "Đây là con chó.",
+          "scene": "t:dog"
+        },
+        {
+          "text": "Woof! Woof!",
+          "vi": "Gâu! Gâu!",
+          "scene": "t:dogbark"
+        },
+        {
+          "text": "I love my dog.",
+          "vi": "Tớ yêu chú chó của tớ.",
+          "scene": "t:doglove"
+        },
+        {
+          "text": "Bye-bye!",
+          "vi": "Tạm biệt!",
+          "scene": "t:bye"
+        }
+      ]
+    },
+    {
+      "id": "animal2",
+      "type": "talk",
+      "topic": "animal",
+      "level": 2,
+      "title": "Animals",
+      "titleVi": "Giới thiệu động vật",
+      "color": "#FFA94D",
+      "pages": [
+        {
+          "text": "Hello! I will talk about farm animals.",
+          "vi": "Xin chào! Tớ sẽ nói về các con vật ở trang trại.",
+          "scene": "t:farm"
+        },
+        {
+          "text": "This is a cow. It says moo.",
+          "vi": "Đây là con bò. Nó kêu ò ò.",
+          "scene": "t:cow"
+        },
+        {
+          "text": "This is a pig. It is pink.",
+          "vi": "Đây là con lợn. Nó màu hồng.",
+          "scene": "t:pig"
+        },
+        {
+          "text": "I love animals. Thank you!",
+          "vi": "Tớ yêu các con vật. Cảm ơn mọi người!",
+          "scene": "t:thanks"
+        }
+      ]
+    },
+    {
+      "id": "animal3",
+      "type": "talk",
+      "topic": "animal",
+      "level": 3,
+      "title": "Animals",
+      "titleVi": "Giới thiệu động vật",
+      "color": "#FFA94D",
+      "pages": [
+        {
+          "text": "Hello, everyone! Today I want to talk about my favorite animal.",
+          "vi": "Xin chào mọi người! Hôm nay tớ muốn nói về con vật tớ thích nhất.",
+          "scene": "t:hello"
+        },
+        {
+          "text": "It is an elephant. It is very big and gray.",
+          "vi": "Đó là con voi. Nó rất to và màu xám.",
+          "scene": "t:elephant"
+        },
+        {
+          "text": "It has a long nose and big ears.",
+          "vi": "Nó có cái vòi dài và đôi tai to.",
+          "scene": "t:elephant2"
+        },
+        {
+          "text": "Elephants are kind and smart. Thank you for listening!",
+          "vi": "Voi rất hiền và thông minh. Cảm ơn mọi người đã lắng nghe!",
+          "scene": "t:thanks"
+        }
       ]
     }
-  ]
+  ],
+  "levels": {
+    "1": {
+      "label": "🌱 Level 1",
+      "desc": "Mỗi trang 1 câu ngắn"
+    },
+    "2": {
+      "label": "🌿 Level 2",
+      "desc": "Mỗi trang 2 câu"
+    },
+    "3": {
+      "label": "🌳 Level 3",
+      "desc": "Đoạn dài, có câu nối"
+    }
+  }
 }

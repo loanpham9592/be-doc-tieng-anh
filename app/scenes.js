@@ -141,10 +141,12 @@
 
   var uid = 0;
   window.Scenes = {
+    parts: { cat: cat, duck: duck, heart: heart, star: star, speech: speech, cloud: cloud, ball: ball, flower: flower },
+    add: function (id, fn) { S[id] = fn; },
     render: function (id) {
       var body = S[id] ? S[id]() : '';
       uid++;
-      body = body.replace(/sky([DN])/g, 'sky$1' + uid);
+      body = body.replace(/sky([A-Z])/g, 'sky$1' + uid);
       return '<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img">' + body + '</svg>';
     }
   };

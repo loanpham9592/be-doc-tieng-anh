@@ -17,10 +17,19 @@
   <section id="home" class="screen active">
     <header class="home-head">
       <h1>🌈 Bé Đọc Tiếng Anh</h1>
-      <div class="voice-pick" role="radiogroup" aria-label="Giọng đọc">
-        <button data-voice="female" class="vbtn">👩 Cô</button>
-        <button data-voice="male" class="vbtn">👨 Thầy</button>
+      <div class="home-tools">
+        <button id="meBtn" class="mebtn" aria-label="Đổi bé"></button>
+        <div class="voice-pick" role="radiogroup" aria-label="Giọng đọc">
+          <button data-voice="female" class="vbtn">👩 Cô</button>
+          <button data-voice="male" class="vbtn">👨 Thầy</button>
+        </div>
+        <button id="tabLog" class="logbtn">🏆 Bé đã đọc</button>
       </div>
+      <div class="tabs" role="tablist">
+        <button class="tab" data-tab="story">📖 Truyện</button>
+        <button class="tab" data-tab="talk">🎤 Thuyết trình</button>
+      </div>
+      <div id="levels" class="levels hidden"></div>
     </header>
     <div id="shelf" class="shelf"></div>
   </section>
@@ -29,13 +38,15 @@
   <section id="reader" class="screen">
     <header class="rhead">
       <button id="btnHome" class="round" aria-label="Về trang chủ">🏠</button>
-      <div id="dots" class="dots"></div>
       <div class="tools">
+        <button id="btnVoice" class="pill" aria-label="Đổi giọng cô / thầy"></button>
         <button id="btnSpeed" class="pill" aria-label="Tốc độ đọc"></button>
         <button id="btnVi" class="pill" aria-label="Dịch sang tiếng Việt">🇻🇳 Dịch</button>
       </div>
     </header>
     <div id="scene" class="scene"></div>
+    <div class="pager"><div id="dots" class="dots"></div><span id="pageNo" class="pageno"></span></div>
+    <div id="listenBanner" class="listen-banner hidden">🎙️ Cô đang nghe… Bé đọc to nhé!</div>
     <div class="textbox">
       <p id="text" class="text"></p>
       <p id="vi" class="vi hidden"></p>
@@ -49,11 +60,22 @@
     </footer>
   </section>
 
+  <!-- READING LOG -->
+  <section id="log" class="screen">
+    <header class="rhead">
+      <button id="btnLogBack" class="round" aria-label="Về trang chủ">🏠</button>
+      <h1 class="logtitle">🏆 Bé đã đọc</h1>
+      <span style="width:54px"></span>
+    </header>
+    <div id="logBody" class="logbody"></div>
+  </section>
+
   <div id="confetti" class="confetti"></div>
   <audio id="player" preload="auto" playsinline></audio>
   <audio id="fx" preload="auto" playsinline></audio>
 
   <script src="scenes.js"></script>
+  <script src="talkscenes.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
