@@ -236,3 +236,5 @@ svg g, svg path, svg circle, svg ellipse, svg text, svg rect { transform-box: fi
 @keyframes flicker { to { transform: scale(.85, 1.15); } }
 
 @media (prefers-reduced-motion: reduce) { svg * { animation: none !important; } }
+
+.ver { text-align: center; font-size: 12px; opacity: .45; margin: 0 0 24px; }
