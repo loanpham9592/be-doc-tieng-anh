@@ -1,7 +1,7 @@
 // Offline support. Code/data: network first (always newest when online).
 // Audio/images: cache first. Precache bypasses the HTTP cache so a new version
 // never stores stale files.
-const CACHE = 'bedoc-20261203-1638';
+const CACHE = 'bedoc-20261203-1640';
 const FILES = ["app.js", "icon.png", "index.html", "manifest.json", "scenes.js", "stories.json", "style.css", "talkscenes.js", "version.js"];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => Promise.all(['./', ...FILES].map(f =>
