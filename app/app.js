@@ -49,7 +49,17 @@
 
   // ---------- boot ----------
   fetch('stories.json').then(function (r) { return r.json(); }).then(function (d) { DATA = d; renderHome(); });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator) {
+    // reload once when a new version takes over, so the child never stays on an old build
+    var hadController = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadController && !reloaded) { reloaded = true; location.reload(); }
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      reg.update();
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update(); });
+    }).catch(function () {});
+  }
 
   function storyById(id) {
     for (var i = 0; i < DATA.stories.length; i++) if (DATA.stories[i].id === id) return DATA.stories[i];
@@ -78,6 +88,7 @@
 
   // ---------- home ----------
   function renderHome() {
+    if ($('ver')) $('ver').textContent = window.APP_VERSION || '';
     $('meBtn') && ($('meBtn').innerHTML = me().avatar + ' ' + esc(me().name));
     document.querySelectorAll('.vbtn').forEach(function (b) {
       b.classList.toggle('on', b.dataset.voice === voice);
