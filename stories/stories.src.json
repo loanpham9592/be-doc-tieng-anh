@@ -1,0 +1,38 @@
+{
+  "voices": {
+    "female": { "id": "af_heart", "label": "Cô giáo" },
+    "male": { "id": "am_michael", "label": "Thầy giáo" }
+  },
+  "speed": 0.82,
+  "feedback": {
+    "great": "Wow! Super star!",
+    "good": "Great job!",
+    "try": "Good try! Let's read again."
+  },
+  "stories": [
+    {
+      "id": "mimi",
+      "title": "Mimi the Cat",
+      "titleVi": "Mèo Mimi",
+      "color": "#FFB547",
+      "pages": [
+        { "text": "This is Mimi. Mimi is a little cat.", "vi": "Đây là Mimi. Mimi là một chú mèo nhỏ.", "scene": "mimi1" },
+        { "text": "Mimi sees a red ball.", "vi": "Mimi nhìn thấy một quả bóng đỏ.", "scene": "mimi2" },
+        { "text": "Mimi runs and jumps!", "vi": "Mimi chạy và nhảy!", "scene": "mimi3" },
+        { "text": "Mimi is happy. Meow!", "vi": "Mimi rất vui. Meo meo!", "scene": "mimi4" }
+      ]
+    },
+    {
+      "id": "duck",
+      "title": "Little Duck",
+      "titleVi": "Vịt Con",
+      "color": "#4FC3F7",
+      "pages": [
+        { "text": "Look! A little yellow duck.", "vi": "Nhìn kìa! Một chú vịt con màu vàng.", "scene": "duck1" },
+        { "text": "The duck sees a big pond.", "vi": "Vịt con nhìn thấy một cái ao lớn.", "scene": "duck2" },
+        { "text": "Splash! The duck can swim.", "vi": "Tõm! Vịt con biết bơi.", "scene": "duck3" },
+        { "text": "Good night, little duck.", "vi": "Chúc ngủ ngon, vịt con.", "scene": "duck4" }
+      ]
+    }
+  ]
+}

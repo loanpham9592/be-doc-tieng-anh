@@ -1,0 +1,9 @@
+{
+  "name": "Bé Đọc Tiếng Anh",
+  "short_name": "Bé Đọc",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF4D6",
+  "theme_color": "#FFF4D6",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
