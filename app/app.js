@@ -1,17 +1,60 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var player = $('player'), fx = $('fx');
   var DATA = null, story = null, page = 0, raf = 0, stopAt = 0;
+  // each speed has its own pre-generated audio + timings (keeps the voice natural)
   var SPEEDS = [
-    { rate: 0.7, label: '🐢 Chậm' },
-    { rate: 1.0, label: '🚶 Vừa' },
-    { rate: 1.25, label: '🐇 Nhanh' }
+    { suffix: '_slow', rate: 0.75, label: '🐢 Chậm' },
+    { suffix: '', rate: 1.0, label: '🚶 Vừa' },
+    { suffix: '_fast', rate: 1.25, label: '🐇 Nhanh' }
   ];
   var AVATARS = ['🐱', '🐶', '🐰', '🐻', '🦊', '🐼', '🐸', '🦁', '🐥', '🦄'];
   var speedIdx = load('speed', 1);
   var showVi = false;
   var homeTab = load('tab', 'story'), levelFilter = 0;
+
+
+  // ---------- audio engine: Web Audio only ----------
+  // iOS Safari breaks speech recognition after an <audio> element has played
+  // (WebKit bug 321436), so every sound goes through one AudioContext instead.
+  var AC = window.AudioContext || window.webkitAudioContext, actx = null, bufs = {};
+  var snd = null, sndToken = 0, lastFxAt = 0;
+  function ctx() {
+    if (!actx && AC) actx = new AC();
+    if (actx && actx.state !== 'running') { try { actx.resume(); } catch (e) {} }
+    return actx;
+  }
+  // Safari 16.4+: 'playback' = play even when the silent switch is on; 'play-and-record' for the mic
+  function setSession(type) { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch (e) {} }
+  function getBuf(url) {
+    if (!bufs[url]) {
+      bufs[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(function (ab) { return new Promise(function (res, rej) { ctx().decodeAudioData(ab, res, rej); }); });
+      bufs[url].catch(function () { delete bufs[url]; });
+    }
+    return bufs[url];
+  }
+  // play `url` from `from` to `to` seconds (to = 0: till the end)
+  function playSound(url, from, to, kind, onEnd) {
+    stopSound();
+    var c = ctx(); if (!c) return;
+    setSession('playback');
+    var token = sndToken;
+    getBuf(url).then(function (buf) {
+      if (token !== sndToken) return;
+      var src = c.createBufferSource();
+      src.buffer = buf; src.connect(c.destination);
+      from = Math.max(0, Math.min(from, buf.duration - 0.05));
+      src.start(0, from, to ? Math.max(0.05, to - from) : buf.duration - from);
+      snd = { src: src, t0: c.currentTime, from: from, kind: kind };
+      src.onended = function () { if (snd && snd.src === src) { snd = null; if (onEnd) onEnd(); } };
+    }).catch(function () { if (token === sndToken && onEnd) onEnd(); });
+  }
+  function stopSound() {
+    sndToken++;
+    if (snd) { var x = snd; snd = null; try { x.src.onended = null; x.src.stop(); } catch (e) {} }
+  }
+  function soundPos(kind) { return snd && snd.kind === kind ? snd.from + (actx.currentTime - snd.t0) : -1; }
 
   // ---------- storage (safe on private mode) ----------
   function load(k, d) { try { var v = localStorage.getItem('bd_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -290,14 +333,7 @@
 
   function playClip(s, p, i) {
     var w = s.pages[p].timings[voice][i];
-    player.setAttribute('src', 'audio/' + s.id + '/' + voice + '/p' + (p + 1) + '.mp3');
-    var go = function () {
-      player.currentTime = Math.max(0, w.s - 0.05); player.playbackRate = 0.85;
-      var pr = player.play(); if (pr && pr.catch) pr.catch(function () {});
-      var stop = function () { if (player.currentTime >= w.e + 0.12) player.pause(); else requestAnimationFrame(stop); };
-      requestAnimationFrame(stop);
-    };
-    if (player.readyState >= 1) go(); else player.addEventListener('loadedmetadata', go, { once: true });
+    playSound('audio/' + s.id + '/' + voice + '/p' + (p + 1) + '.mp3', w.s - 0.05, w.e + 0.12, 'clip');
   }
 
   // ---------- reader ----------
@@ -320,7 +356,8 @@
   }
   function startReading(s, x, p) { story = s; sess = x; page = p; show('reader'); renderPage(true); }
 
-  function words() { return story.pages[page].timings[voice]; }
+  function tkey() { return voice + SPEEDS[speedIdx].suffix; }
+  function words() { var t = story.pages[page].timings; return t[tkey()] || t[voice]; }
 
   function renderPage(autoplay) {
     stopAll();
@@ -345,45 +382,58 @@
       el.onclick = function () { playWord(+el.dataset.i); };
     });
     touchSession();
-    if (autoplay) playPage();
+    getBuf(audioUrl()).catch(function () {});
+    if (autoplay) playPage(0);
   }
 
-  function audioUrl() { return 'audio/' + story.id + '/' + voice + '/p' + (page + 1) + '.mp3'; }
-  function playPage() { clearMarks(); playSegment(0, 0); }
-  function playWord(i) { var w = words()[i]; clearMarks(); playSegment(Math.max(0, w.s - 0.05), w.e + 0.1); }
+  function audioUrl() { return 'audio/' + story.id + '/' + voice + '/p' + (page + 1) + SPEEDS[speedIdx].suffix + '.mp3'; }
 
-  // Play page audio from `from`, stop at `to` (0 = till end). Drives karaoke.
-  function playSegment(from, to) {
+  // Listen button: idle (🔊 Nghe) -> playing (⏸ Dừng) -> paused (▶ Nghe tiếp)
+  var listenState = 'idle', pausedAt = 0, kMode = null;
+  function setListenUI(st) {
+    listenState = st;
+    var b = $('btnListen');
+    b.classList.toggle('playing', st === 'playing');
+    b.innerHTML = st === 'playing' ? '⏸<span>Dừng</span>' : st === 'paused' ? '▶<span>Nghe tiếp</span>' : '🔊<span>Nghe</span>';
+  }
+  function playPage(from) {
     stopRec(); stopVi();
-    var src = audioUrl();
-    if (player.getAttribute('src') !== src) player.setAttribute('src', src);
-    stopAt = to;
-    var start = function () {
-      player.currentTime = from;
-      player.playbackRate = SPEEDS[speedIdx].rate;
-      player.defaultPlaybackRate = SPEEDS[speedIdx].rate;
-      player.preservesPitch = true; player.webkitPreservesPitch = true;
-      var pr = player.play();
-      if (pr && pr.catch) pr.catch(function () {});
-      cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
-    };
-    if (player.readyState >= 1) start(); else player.addEventListener('loadedmetadata', start, { once: true });
+    if (!from) clearMarks();
+    kMode = 'page';
+    setListenUI('playing');
+    playSound(audioUrl(), from || 0, 0, 'page', function () { kMode = null; setListenUI('idle'); });
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+  }
+  function pausePage() {
+    var t = soundPos('page');
+    pausedAt = t > 0 ? Math.max(0, t - 0.2) : 0;
+    stopSound(); kMode = null;
+    setListenUI(pausedAt > 0 ? 'paused' : 'idle');
+  }
+  function playWord(i) {
+    var w = words()[i];
+    stopRec(); stopVi(); clearMarks();
+    kMode = 'word';
+    if (listenState === 'playing') setListenUI('idle');
+    playSound(audioUrl(), w.s - 0.05, w.e + 0.1, 'word', function () { kMode = null; });
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
   }
 
   function tick() {
-    var t = player.currentTime, ws = words();
-    var els = document.querySelectorAll('#text .w');
-    for (var i = 0; i < ws.length && i < els.length; i++) {
-      els[i].classList.toggle('on', t >= ws[i].s && t < ws[i].e + 0.05);
-      els[i].classList.toggle('done', t >= ws[i].e + 0.05 && !stopAt);
+    var ws = words(), els = document.querySelectorAll('#text .w');
+    var t = kMode ? soundPos(kMode) : -1;
+    if (t >= 0) {
+      for (var i = 0; i < ws.length && i < els.length; i++) {
+        els[i].classList.toggle('on', t >= ws[i].s && t < ws[i].e + 0.05);
+        if (kMode === 'page') els[i].classList.toggle('done', t >= ws[i].e + 0.05);
+      }
     }
-    if (stopAt && t >= stopAt) { player.pause(); }
-    if (!player.paused && !player.ended) raf = requestAnimationFrame(tick);
+    if (kMode) raf = requestAnimationFrame(tick);
     else els.forEach(function (e) { e.classList.remove('on'); });
   }
 
   function clearMarks() { document.querySelectorAll('#text .w').forEach(function (e) { e.className = 'w'; }); }
-  function stopAll() { player.pause(); fx.pause(); cancelAnimationFrame(raf); stopRec(); stopVi(); }
+  function stopAll() { stopSound(); kMode = null; setListenUI('idle'); cancelAnimationFrame(raf); stopRec(); stopVi(); }
 
   // ---------- Vietnamese translation (built-in iOS/macOS voice, free) ----------
   function viVoice() {
@@ -403,11 +453,9 @@
   }
   function stopVi() { if (window.speechSynthesis) speechSynthesis.cancel(); }
 
-  var lastFxAt = 0;
   function playFx(key) {
-    fx.src = 'audio/feedback/' + voice + '/' + key + '.mp3';
     lastFxAt = Date.now();
-    var pr = fx.play(); if (pr && pr.catch) pr.catch(function () {});
+    playSound('audio/feedback/' + voice + '/' + key + '.mp3', 0, 0, 'fx');
   }
 
   // ---------- speech recognition & scoring ----------
@@ -453,26 +501,31 @@
     return false;
   }
 
-  // Returns boolean[] per expected word (in-order matching with small look-ahead).
+  // Returns boolean[] per expected word: longest common subsequence between the
+  // sentence and what was heard, so repeats, skips and restarts don't shift the match.
   function score(expected, transcript) {
     var heard = transcript.replace(/-/g, '').split(/\s+/).map(norm).filter(Boolean);
+    var n = expected.length, m = heard.length, i, j, dp = [];
+    for (i = 0; i <= n; i++) { dp.push([]); for (j = 0; j <= m; j++) dp[i].push(0); }
+    for (i = 1; i <= n; i++) for (j = 1; j <= m; j++)
+      dp[i][j] = same(expected[i - 1], heard[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
     var ok = expected.map(function () { return false; });
-    var j = 0;
-    for (var i = 0; i < expected.length; i++) {
-      for (var k = j; k < Math.min(heard.length, j + 4); k++) {
-        if (same(expected[i], heard[k])) { ok[i] = true; j = k + 1; break; }
-      }
+    i = n; j = m;
+    while (i > 0 && j > 0) {
+      if (same(expected[i - 1], heard[j - 1]) && dp[i][j] === dp[i - 1][j - 1] + 1) { ok[i - 1] = true; i--; j--; }
+      else if (dp[i - 1][j] >= dp[i][j - 1]) i--;
+      else j--;
     }
     return ok;
   }
 
-  // Mic state machine. iOS Safari is fragile: never start a new session until the
-  // previous one has fully ended, and give the audio session time to switch back
-  // from playback (feedback voice) to recording.
-  //   idle -> starting -> listening -> stopping -> idle
-  var micState = 'idle';
-  var mic = null;
-  var lastEndAt = 0, failCount = 0, wantStart = false;
+  // ---------- mic ----------
+  // One "listening window" per 🎤 tap. iOS ends a recognition session at every pause
+  // (and continuous=true hangs on iPhone), so inside the window we open short sessions
+  // back-to-back and merge what they hear. The window closes and is scored when:
+  // every word was heard, the child is silent for 5 s, time runs out, or 🎤 is tapped.
+  var SILENCE_MS = 5000;
+  var micState = 'idle', W = null, failCount = 0, deafCount = 0, lastEndAt = 0;
 
   function setMicUI(state, sub) {
     micState = state;
@@ -481,11 +534,9 @@
     $('reader').classList.toggle('listening', state === 'listening');
     if (state === 'starting') { btn.classList.add('starting'); btn.innerHTML = '⏳<span>Chờ chút…</span>'; }
     else if (state === 'listening') { btn.classList.add('rec'); btn.innerHTML = '<i class="bars"><b></b><b></b><b></b><b></b></i><span>' + (sub || 'Đang nghe') + '</span>'; }
-    else if (state === 'stopping') { btn.classList.add('starting'); btn.innerHTML = '🤔<span>Cô chấm…</span>'; }
     else btn.innerHTML = '🎤<span>Bé đọc</span>';
     $('listenBanner').classList.toggle('hidden', state !== 'listening');
   }
-
   function micError(html, withReload) {
     showResult(html + (withReload ? '<br><button class="reload" onclick="location.reload()">🔄 Tải lại trang</button>' : ''));
   }
@@ -495,110 +546,122 @@
       micError('😢 Máy chưa hỗ trợ nhận giọng nói.<br><small>iPhone/iPad: mở bằng Safari, bật Cài đặt → Siri, và Cài đặt chung → Bàn phím → Đọc chính tả.</small>');
       return;
     }
-    if (micState === 'stopping') { wantStart = true; return; }
     if (micState !== 'idle') return;
-    player.pause(); fx.pause(); stopVi(); cancelAnimationFrame(raf);
+    if (listenState === 'playing') pausePage();
+    stopSound(); kMode = null; stopVi(); cancelAnimationFrame(raf);
     clearMarks();
     $('result').classList.add('hidden');
+    setSession('play-and-record');
+    var expected = words().map(function (w) { return norm(w.w.replace(/-/g, '')); });
+    var w = W = { expected: expected, best: expected.map(function () { return false; }), heard: false,
+      prefix: '', cur: '', rec: null, listening: false, ended: false, retried: false, restarts: 0, lastAct: 0, deadline: 0, timer: 0, watchdog: 0 };
     setMicUI('starting');
-    var wait = Math.max(0, 450 - (Date.now() - lastEndAt), 450 - (Date.now() - lastFxAt));
-    setTimeout(function () { if (micState === 'starting') openMic(false); }, wait);
+    var wait = Math.max(0, 400 - (Date.now() - lastEndAt), 400 - (Date.now() - lastFxAt));
+    setTimeout(function () { if (W === w && !w.ended) openRec(w); }, wait);
   }
 
-  function openMic(isRetry) {
-    var expected = words().map(function (w) { return norm(w.w.replace(/-/g, '')); });
-    var s = { rec: new SR(), best: expected.map(function () { return false; }), heard: false, started: false, aborted: false, timer: 0, watchdog: 0 };
-    mic = s;
-    var rec = s.rec;
+  function openRec(w) {
+    var rec = new SR();
+    w.rec = rec; w.alive = false;
     rec.lang = 'en-US';
     rec.interimResults = true;
-    rec.continuous = expected.length > 7;   // long sentences: don't cut off at the first pause
+    rec.continuous = false;
     rec.maxAlternatives = 5;
 
-    var onStarted = function () {
-      if (mic !== s || s.started) return;
-      s.started = true;
-      clearTimeout(s.watchdog);
-      failCount = 0;
-      setMicUI('listening');
-      var dur = words()[words().length - 1].e;
-      s.timer = setTimeout(function () { if (mic === s) stopRec(true); }, (dur * 2.5 + 4) * 1000);
+    var alive = function () {
+      if (W !== w || w.rec !== rec || w.alive) return;
+      w.alive = true; clearTimeout(w.watchdog); failCount = 0;
+      if (!w.listening) {
+        w.listening = true; w.lastAct = Date.now();
+        var dur = words()[words().length - 1].e;
+        w.deadline = Date.now() + (dur * 3 + 6) * 1000;
+        setMicUI('listening');
+        w.timer = setInterval(function () {
+          if (Date.now() - w.lastAct >= SILENCE_MS || Date.now() >= w.deadline) endWindow(w, true);
+        }, 250);
+      }
     };
-    rec.onstart = onStarted;
-    rec.onaudiostart = onStarted;
-    rec.onspeechstart = function () { if (mic === s) setMicUI('listening', 'Nghe rồi! 👂'); };
-
+    rec.onstart = alive;
+    rec.onaudiostart = alive;
+    rec.onspeechstart = function () { if (W === w) { alive(); w.lastAct = Date.now(); setMicUI('listening', 'Nghe rồi! 👂'); } };
     rec.onresult = function (e) {
-      if (mic !== s) return;
-      onStarted();
+      if (W !== w || w.rec !== rec) return;
+      alive(); w.lastAct = Date.now();
       var full = ['', '', '', '', ''];
       for (var r = 0; r < e.results.length; r++) {
         for (var a = 0; a < e.results[r].length && a < 5; a++) full[a] += ' ' + e.results[r][a].transcript;
       }
+      if (full[0].trim()) w.cur = full[0];
       full.forEach(function (t) {
         if (!t.trim()) return;
-        s.heard = true;
-        var ok = score(expected, t);
-        for (var i = 0; i < ok.length; i++) s.best[i] = s.best[i] || ok[i];
+        w.heard = true;
+        var ok = score(w.expected, w.prefix + ' ' + t);
+        for (var i = 0; i < ok.length; i++) w.best[i] = w.best[i] || ok[i];
       });
-      document.querySelectorAll('#text .w').forEach(function (el, i) { el.classList.toggle('good', !!s.best[i]); });
-      if (s.best.every(Boolean)) stopRec(true);
+      document.querySelectorAll('#text .w').forEach(function (el, i) { el.classList.toggle('good', !!w.best[i]); });
+      if (w.best.every(Boolean)) endWindow(w, true);
     };
-    rec.onerror = function (e) { if (mic === s) s.error = e.error; };
-
+    rec.onerror = function (e) { if (W === w && w.rec === rec) w.error = e.error; };
     rec.onend = function () {
-      clearTimeout(s.timer); clearTimeout(s.watchdog);
       lastEndAt = Date.now();
-      if (mic !== s) return;
-      mic = null;
-      var quickFail = !s.started && !s.heard;
-      setMicUI('idle');
-      if (s.aborted) { if (wantStart) { wantStart = false; startRec(); } return; }
-      if (s.error === 'not-allowed' || s.error === 'service-not-allowed') {
+      if (W !== w || w.rec !== rec || w.ended) return;
+      w.rec = null;
+      if (w.cur) { w.prefix += ' ' + w.cur; w.cur = ''; }
+      if (w.error === 'not-allowed' || w.error === 'service-not-allowed') {
+        endWindow(w, false);
         micError('🎤 Bé cần cho phép dùng micro nhé!<br><small>Cài đặt → Safari → Micro → Cho phép. Và bật Siri + Đọc chính tả.</small>');
         return;
       }
-      if (quickFail && !isRetry && s.error !== 'no-speech') {
-        setMicUI('starting');
-        setTimeout(function () { if (micState === 'starting') openMic(true); }, 600);
+      if (!w.alive && !w.listening) {             // mic never came alive
+        if (!w.retried) { w.retried = true; setTimeout(function () { if (W === w && !w.ended) openRec(w); }, 700); return; }
+        endWindow(w, false); failCount++;
+        micError('😕 Micro chưa bật được (' + (w.error || 'không rõ') + '). Bấm 🎤 thử lại nhé!', failCount >= 2);
         return;
       }
-      if (quickFail && s.error !== 'no-speech') {
-        failCount++;
-        micError('😕 Micro chưa bật được (' + (s.error || 'không rõ') + '). Bấm 🎤 thử lại nhé!', failCount >= 2);
+      // iOS ended the session after a pause: keep listening until 5 s of silence
+      if (Date.now() - w.lastAct < SILENCE_MS && Date.now() < w.deadline && w.restarts < 8) {
+        w.restarts++;
+        setTimeout(function () { if (W === w && !w.ended && !w.rec) openRec(w); }, 200);
         return;
       }
-      if (wantStart) { wantStart = false; startRec(); return; }
-      finish(s.best, s.heard);
+      endWindow(w, true);
     };
-
-    s.watchdog = setTimeout(function () { if (mic === s && !s.started) { try { rec.abort(); } catch (e) {} } }, 3000);
-
+    // a session that never shows signs of life: kill it, the onend above retries once
+    w.watchdog = setTimeout(function () {
+      if (W === w && w.rec === rec && !w.alive) { try { rec.abort(); } catch (e) {} }
+    }, 3000);
     try { rec.start(); }
     catch (err) {
-      mic = null;
-      if (!isRetry) { setTimeout(function () { if (micState === 'starting') openMic(true); }, 600); return; }
-      setMicUI('idle');
-      failCount++;
+      w.rec = null;
+      if (!w.retried) { w.retried = true; setTimeout(function () { if (W === w && !w.ended) openRec(w); }, 700); return; }
+      endWindow(w, false); failCount++;
       micError('😕 Micro đang bận. Bấm 🎤 thử lại nhé!', failCount >= 2);
     }
   }
 
-  // graceful=true: stop and score what was heard; otherwise cancel silently
-  function stopRec(graceful) {
-    var s = mic;
-    if (!s) { if (micState === 'starting' || micState === 'listening') setMicUI('idle'); return; }
-    clearTimeout(s.timer);
-    if (!graceful) s.aborted = true;
-    setMicUI('stopping');
-    try { if (graceful) s.rec.stop(); else s.rec.abort(); } catch (e) {}
-    setTimeout(function () {   // safety net: some iOS versions never fire onend
-      if (mic === s) { mic = null; lastEndAt = Date.now(); setMicUI('idle'); if (graceful) finish(s.best, s.heard); }
-    }, 2500);
+  function endWindow(w, doScore) {
+    if (w.ended) return;
+    w.ended = true;
+    clearInterval(w.timer); clearTimeout(w.watchdog);
+    var rec = w.rec; w.rec = null;
+    if (rec) { try { rec.abort(); } catch (e) {} }
+    if (W === w) W = null;
+    lastEndAt = Date.now();
+    setMicUI('idle');
+    if (doScore) finish(w.best, w.heard);
   }
 
+  // cancel listening without scoring (page change, play audio, ...)
+  function stopRec() { if (W) endWindow(W, false); }
+
   function finish(ok, heardAny) {
-    if (!heardAny) { showResult('🙉 Cô chưa nghe thấy. Bấm 🎤 rồi đọc to hơn nhé!'); return; }
+    if (!heardAny) {
+      deafCount++;
+      micError('🙉 Cô chưa nghe thấy. Bấm 🎤 rồi đọc to hơn nhé!' +
+        (deafCount >= 2 ? '<br><small>Nếu bé đã đọc mà cô vẫn không nghe thấy, bấm tải lại trang.</small>' : ''), deafCount >= 2);
+      return;
+    }
+    deafCount = 0;
     var n = ok.filter(Boolean).length, ratio = n / ok.length;
     var st = ratio >= 0.85 ? 3 : ratio >= 0.5 ? 2 : 1;
     var miss = [];
@@ -646,10 +709,15 @@
   }
 
   // ---------- controls ----------
-  $('btnListen').onclick = playPage;
+  $('btnListen').onclick = function () {
+    if (listenState === 'playing') pausePage();
+    else if (listenState === 'paused') playPage(pausedAt);
+    else playPage(0);
+  };
   $('btnRead').onclick = function () {
-    if (micState === 'listening') stopRec(true);
-    else if (micState !== 'starting') startRec();
+    ctx();   // unlock audio inside the tap
+    if (micState === 'listening' && W) endWindow(W, true);
+    else if (micState === 'idle') startRec();
   };
   $('btnPrev').onclick = function () { if (page > 0) { page--; renderPage(true); } };
   $('btnNext').onclick = function () {
@@ -658,7 +726,7 @@
   };
   $('btnHome').onclick = function () { stopAll(); renderHome(); show('home'); };
   $('tabLog').onclick = function () { stopAll(); renderLog(); show('log'); };
-  $('btnLogBack').onclick = function () { player.pause(); renderHome(); show('home'); };
+  $('btnLogBack').onclick = function () { stopSound(); renderHome(); show('home'); };
   $('meBtn').onclick = openProfiles;
   $('btnVoice').onclick = function () {
     setVoice(voice === 'female' ? 'male' : 'female');
@@ -668,13 +736,12 @@
     showVi = !showVi;
     $('vi').classList.toggle('hidden', !showVi);
     $('btnVi').classList.toggle('on', showVi);
-    if (showVi) { player.pause(); stopRec(); speakVi(story.pages[page].vi); } else stopVi();
+    if (showVi) { if (listenState === 'playing') pausePage(); stopRec(); speakVi(story.pages[page].vi); } else stopVi();
   };
   $('vi').onclick = function () { speakVi(story.pages[page].vi); };
   $('btnSpeed').onclick = function () {
     speedIdx = (speedIdx + 1) % SPEEDS.length; save('speed', speedIdx);
     $('btnSpeed').innerHTML = SPEEDS[speedIdx].label.replace(' ', ' <span class="lbl">') + '</span>';
-    playPage();
+    renderPage(true);   // timings differ per speed
   };
-  player.addEventListener('ended', function () { cancelAnimationFrame(raf); if (story && $('reader').classList.contains('active')) tick(); });
 })();

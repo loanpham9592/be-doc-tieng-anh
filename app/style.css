@@ -238,3 +238,4 @@ svg g, svg path, svg circle, svg ellipse, svg text, svg rect { transform-box: fi
 @media (prefers-reduced-motion: reduce) { svg * { animation: none !important; } }
 
 .ver { text-align: center; font-size: 12px; opacity: .45; margin: 0 0 24px; }
+.listen.playing { background: #1971C2; box-shadow: 0 6px 0 #0b4f94; }

@@ -8,6 +8,8 @@ for root, _, names in os.walk(APP):
     for n in names:
         if n.startswith(".") or n == "sw.js":
             continue
+        if n.endswith(".mp3"):   # audio is cached the first time it is played
+            continue
         files.append(os.path.relpath(os.path.join(root, n), APP).replace(os.sep, "/"))
 files.sort()
 js = """// Offline support. Code/data: network first (always newest when online).
@@ -21,7 +23,10 @@ self.addEventListener('install', e => e.waitUntil(
   ))).then(() => self.skipWaiting())
 ));
 self.addEventListener('activate', e => e.waitUntil(
-  caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+  caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(old =>
+    // carry already-downloaded audio over to the new version, then drop the old cache
+    caches.open(old).then(oc => oc.keys().then(reqs => caches.open(CACHE).then(nc => Promise.all(reqs.filter(r => /\\.mp3$/.test(r.url)).map(r => oc.match(r).then(m => m && nc.put(r, m))))))).then(() => caches.delete(old))
+  ))).then(() => self.clients.claim())
 ));
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -29,7 +34,10 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const isMedia = /\\.(mp3|png|jpg|svg|webp)$/.test(url.pathname);
   if (isMedia) {
-    e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req)));
+    e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    })));
     return;
   }
   e.respondWith(

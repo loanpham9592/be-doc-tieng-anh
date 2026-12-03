@@ -23,6 +23,7 @@ SRC = os.path.join(ROOT, "stories", "stories.src.json")
 APP = os.path.join(ROOT, "app")
 SR = 24000
 PAD = 0.25  # seconds of silence added before speech
+SPEEDS = {"slow": 0.75, "normal": 1.0, "fast": 1.25}  # relative to data["speed"]
 
 
 def synth(pipe, text, voice, speed):
@@ -74,10 +75,16 @@ def main():
             audio, _ = synth(pipe, story["title"], voice, speed)
             write_mp3(audio, os.path.join(APP, "audio", story["id"], key, "title.mp3"))
             for i, page in enumerate(story["pages"]):
-                audio, words = synth(pipe, page["text"], voice, speed)
-                write_mp3(audio, os.path.join(APP, "audio", story["id"], key, "p%d.mp3" % (i + 1)))
-                page.setdefault("timings", {})[key] = words
-                print(story["id"], key, i + 1, " ".join(w["w"] for w in words))
+                page.setdefault("timings", {})
+                # one file per speed (Web Audio can't slow down without changing pitch)
+                for sk, factor in SPEEDS.items():
+                    suffix = "" if sk == "normal" else "_" + sk
+                    path = os.path.join(APP, "audio", story["id"], key, "p%d%s.mp3" % (i + 1, suffix))
+                    tkey = key + suffix
+                    audio, words = synth(pipe, page["text"], voice, speed * factor)
+                    write_mp3(audio, path)
+                    page["timings"][tkey] = words
+                print(story["id"], key, i + 1, page["text"])
 
     with open(os.path.join(APP, "stories.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
