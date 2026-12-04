@@ -11,6 +11,7 @@
   var AVATARS = ['🐱', '🐶', '🐰', '🐻', '🦊', '🐼', '🐸', '🦁', '🐥', '🦄'];
   var speedIdx = load('speed', 1);
   var showVi = false;
+  var autoMode = load('auto', false), autoTimer = 0;
   var homeTab = load('tab', 'story'), levelFilter = 0;
 
 
@@ -108,7 +109,7 @@
     for (var i = 0; i < DATA.stories.length; i++) if (DATA.stories[i].id === id) return DATA.stories[i];
     return null;
   }
-  function levelBadge(s) { return s.type === 'talk' ? '<span class="lv lv' + s.level + '">' + DATA.levels[s.level].label + '</span>' : ''; }
+  function levelBadge(s) { return s.level ? '<span class="lv lv' + s.level + '">' + DATA.levels[s.level].label + '</span>' : ''; }
 
   // ---------- reading sessions (lượt đọc) ----------
   var sess = null; // current session object (lives inside D.sessions[story.id])
@@ -141,13 +142,13 @@
       b.classList.toggle('on', b.dataset.tab === homeTab);
       b.onclick = function () { homeTab = b.dataset.tab; save('tab', homeTab); renderHome(); };
     });
-    var lv = $('levels');
-    lv.classList.toggle('hidden', homeTab !== 'talk');
-    if (homeTab === 'talk') {
+    var lv = $('levels'); lv.classList.remove('hidden');
+    {
       var h = '<button class="lvbtn' + (levelFilter === 0 ? ' on' : '') + '" data-l="0">Tất cả</button>';
       Object.keys(DATA.levels).forEach(function (k) {
-        h += '<button class="lvbtn lv' + k + (levelFilter === +k ? ' on' : '') + '" data-l="' + k + '">' + DATA.levels[k].label + '<small>' + DATA.levels[k].desc + '</small></button>';
+        h += '<button class="lvbtn lv' + k + (levelFilter === +k ? ' on' : '') + '" data-l="' + k + '">' + DATA.levels[k].label + '</button>';
       });
+      h += '<p class="lvdesc">' + (levelFilter ? 'Cambridge ' + DATA.levels[levelFilter].label.replace(/[⭐ ]/g, '') + ' · ' + DATA.levels[levelFilter].desc : 'Cambridge Young Learners: Starters → Movers → Flyers') + '</p>';
       lv.innerHTML = h;
       lv.querySelectorAll('.lvbtn').forEach(function (b) { b.onclick = function () { levelFilter = +b.dataset.l; renderHome(); }; });
     }
@@ -155,10 +156,11 @@
     var html = '';
     DATA.stories.forEach(function (s, i) {
       if ((s.type || 'story') !== homeTab) return;
-      if (homeTab === 'talk' && levelFilter && s.level !== levelFilter) return;
+      if (levelFilter && s.level !== levelFilter) return;
       html += '<button class="book" data-i="' + i + '" style="--c:' + s.color + '">' +
         '<span class="cover">' + Scenes.render(s.pages[0].scene) + '</span>' +
         '<span class="info"><span class="t">' + s.title + ' ' + levelBadge(s) + '</span><span class="s">' + s.titleVi + '</span>' +
+        (s.grammar ? '<span class="gram">✏️ ' + s.grammar + '</span>' : '') +
         '<span class="stars">' + cardStatus(s) + '</span></span></button>';
     });
     $('shelf').innerHTML = html;
@@ -363,11 +365,21 @@
     stopAll();
     var p = story.pages[page], ws = words();
     $('scene').innerHTML = Scenes.render(p.scene);
-    $('text').innerHTML = ws.map(function (w, i) { return '<span class="w" data-i="' + i + '">' + w.w + '</span>'; }).join(' ');
-    $('text').className = 'text' + (ws.length > 12 ? ' xlong' : ws.length > 7 ? ' long' : '');
-    $('vi').textContent = p.vi;
-    $('vi').classList.toggle('hidden', !showVi);
+    var vis = sentences(p.vi), lines = [[]];
+    ws.forEach(function (w, i) {
+      lines[lines.length - 1].push('<span class="w" data-i="' + i + '">' + w.w + '</span>');
+      if (/[.!?]$/.test(w.w) && i < ws.length - 1) lines.push([]);
+    });
+    var fit = vis.length === lines.length;   // one Vietnamese line under each English sentence
+    $('text').innerHTML = lines.map(function (l, k) {
+      var vi = fit ? vis[k] : (k === lines.length - 1 ? p.vi : '');
+      return '<span class="ln"><span class="en">' + l.join(' ') + '</span>' +
+        (vi ? '<span class="vi" data-k="' + k + '">' + esc(vi) + '</span>' : '') + '</span>';
+    }).join(' ');
+    $('text').className = 'text' + (ws.length > 12 ? ' xlong' : ws.length > 7 ? ' long' : '') + (showVi ? ' vimode' : '');
     $('btnVi').classList.toggle('on', showVi);
+    setAutoUI();
+    $('textbox').scrollTop = 0;
     $('btnSpeed').innerHTML = SPEEDS[speedIdx].label.replace(' ', ' <span class="lbl">') + '</span>';
     $('btnVoice').innerHTML = voice === 'female' ? '👩 <span class="lbl">Cô</span>' : '👨 <span class="lbl">Thầy</span>';
     $('result').classList.add('hidden');
@@ -381,9 +393,29 @@
     document.querySelectorAll('#text .w').forEach(function (el) {
       el.onclick = function () { playWord(+el.dataset.i); };
     });
+    document.querySelectorAll('#text .vi').forEach(function (el) {
+      el.onclick = function () { if (listenState === 'playing') pausePage(); stopRec(); speakVi(el.textContent); };
+    });
     touchSession();
     getBuf(audioUrl()).catch(function () {});
     if (autoplay) playPage(0);
+  }
+
+  function sentences(t) { return (t.match(/[^.!?]+[.!?]*/g) || []).map(function (x) { return x.trim(); }).filter(Boolean); }
+
+  // ---------- auto mode: run through the whole story ----------
+  function setAutoUI() {
+    $('btnAuto').classList.toggle('on', autoMode);
+    $('btnAuto').innerHTML = autoMode ? '🔁 <span class="lbl">Tự chạy</span>' : '1️⃣ <span class="lbl">Từng trang</span>';
+  }
+  function clearAuto() { clearTimeout(autoTimer); autoTimer = 0; }
+  function autoNext(fn, delay) {
+    clearAuto();
+    autoTimer = setTimeout(function () {
+      autoTimer = 0;
+      if (!autoMode || !$('reader').classList.contains('active')) return;
+      fn();
+    }, delay);
   }
 
   function audioUrl() { return 'audio/' + story.id + '/' + voice + '/p' + (page + 1) + SPEEDS[speedIdx].suffix + '.mp3'; }
@@ -396,12 +428,16 @@
     b.classList.toggle('playing', st === 'playing');
     b.innerHTML = st === 'playing' ? '⏸<span>Dừng</span>' : st === 'paused' ? '▶<span>Nghe tiếp</span>' : '🔊<span>Nghe</span>';
   }
-  function playPage(from) {
-    stopRec(); stopVi();
+  function playPage(from, then) {
+    clearAuto(); stopRec(); stopVi();
     if (!from) clearMarks();
     kMode = 'page';
     setListenUI('playing');
-    playSound(audioUrl(), from || 0, 0, 'page', function () { kMode = null; setListenUI('idle'); });
+    playSound(audioUrl(), from || 0, 0, 'page', function () {
+      kMode = null; setListenUI('idle');
+      if (then) then();
+      else if (autoMode && page < story.pages.length - 1) autoNext(function () { page++; renderPage(true); }, 900);
+    });
     cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
   }
   function pausePage() {
@@ -426,14 +462,20 @@
       for (var i = 0; i < ws.length && i < els.length; i++) {
         els[i].classList.toggle('on', t >= ws[i].s && t < ws[i].e + 0.05);
         if (kMode === 'page') els[i].classList.toggle('done', t >= ws[i].e + 0.05);
+        if (kMode === 'page' && t >= ws[i].s && t < ws[i].e + 0.05 && curEl !== els[i]) { curEl = els[i]; keepVisible(els[i]); }
       }
     }
     if (kMode) raf = requestAnimationFrame(tick);
     else els.forEach(function (e) { e.classList.remove('on'); });
   }
 
+  var curEl = null;
+  function keepVisible(el) {
+    var box = $('textbox'), b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.top < b.top + 4 || r.bottom > b.bottom - 4) box.scrollTop += r.top - b.top - b.height / 3;
+  }
   function clearMarks() { document.querySelectorAll('#text .w').forEach(function (e) { e.className = 'w'; }); }
-  function stopAll() { stopSound(); kMode = null; setListenUI('idle'); cancelAnimationFrame(raf); stopRec(); stopVi(); }
+  function stopAll() { clearAuto(); stopSound(); kMode = null; setListenUI('idle'); cancelAnimationFrame(raf); stopRec(); stopVi(); }
 
   // ---------- Vietnamese translation (built-in iOS/macOS voice, free) ----------
   function viVoice() {
@@ -477,7 +519,10 @@
     yummy: ['yummie', 'yamy', 'yum', 'gummy', 'tummy'], byebye: ['bye', 'by', 'buy'],
     apple: ['apples', 'happle'], apples: ['apple'], fruits: ['fruit', 'food'], grapes: ['grape', 'great'],
     kindergarten: ['kindergarden'], everyone: ['everybody', 'every'], noodles: ['noodle', 'needles'],
-    elephant: ['elephants'], elephants: ['elephant'], its: ['it\'s', 'is'], "it's": ['its', 'is'],
+    elephant: ['elephants'], elephants: ['elephant'],
+    whoosh: ['woosh', 'swoosh', 'whoa', 'wash'], flown: ['flow', 'phone', 'flowing', 'flew'], flapping: ['flipping', 'clapping', 'flopping'],
+    myself: ['my', 'self'], favorite: ['favourite'], watermelon: ['water', 'melon'], slept: ['sleep', 'slapped'], wet: ['what', 'wait', 'with'],
+    park: ['pack', 'pork', 'bark'], hanoi: ['hanoy', 'annoy', 'hi', 'noi'], its: ['it\'s', 'is'], "it's": ['its', 'is'],
     "let's": ['lets', 'let'], gray: ['grey', 'great'], pink: ['bink', 'pick']
   };
 
@@ -677,6 +722,15 @@
     showResult('<span class="big-stars">' + '⭐'.repeat(st) + '☆'.repeat(3 - st) + '</span>' + msg);
     playFx(st === 3 ? 'great' : st === 2 ? 'good' : 'try');
     if (st === 3) confetti();
+    if (autoMode) autoNext(function () {
+      // next page: the teacher reads first, then the child repeats (shadowing)
+      if (page < story.pages.length - 1) {
+        page++; renderPage(false);
+        showResult('👂 Nghe cô đọc trước, rồi bé đọc theo nhé!');
+        playPage(0, function () { autoNext(startRec, 600); });
+      }
+      else finishStory();
+    }, 2600);
   }
 
   function showResult(html) { var r = $('result'); r.innerHTML = html; r.classList.remove('hidden'); }
@@ -716,8 +770,15 @@
   };
   $('btnRead').onclick = function () {
     ctx();   // unlock audio inside the tap
+    clearAuto();
     if (micState === 'listening' && W) endWindow(W, true);
     else if (micState === 'idle') startRec();
+  };
+  $('btnAuto').onclick = function () {
+    autoMode = !autoMode; save('auto', autoMode);
+    if (!autoMode) clearAuto();
+    setAutoUI();
+    showResult(autoMode ? '🔁 Tự chạy cả bài: bấm 🔊 để nghe hết bài, bấm 🎤 để bé đọc liền cả bài' : '📄 Từng trang: đọc xong bấm ▶ để sang trang');
   };
   $('btnPrev').onclick = function () { if (page > 0) { page--; renderPage(true); } };
   $('btnNext').onclick = function () {
@@ -734,11 +795,10 @@
   };
   $('btnVi').onclick = function () {
     showVi = !showVi;
-    $('vi').classList.toggle('hidden', !showVi);
+    $('text').classList.toggle('vimode', showVi);
     $('btnVi').classList.toggle('on', showVi);
     if (showVi) { if (listenState === 'playing') pausePage(); stopRec(); speakVi(story.pages[page].vi); } else stopVi();
   };
-  $('vi').onclick = function () { speakVi(story.pages[page].vi); };
   $('btnSpeed').onclick = function () {
     speedIdx = (speedIdx + 1) % SPEEDS.length; save('speed', speedIdx);
     $('btnSpeed').innerHTML = SPEEDS[speedIdx].label.replace(' ', ' <span class="lbl">') + '</span>';
