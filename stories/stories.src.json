@@ -43,7 +43,9 @@
           "scene": "mimi4"
         }
       ],
-      "type": "story"
+      "type": "story",
+      "level": 1,
+      "grammar": "Present simple"
     },
     {
       "id": "duck",
@@ -57,8 +59,8 @@
           "scene": "duck1"
         },
         {
-          "text": "The duck sees a big pond.",
-          "vi": "Vịt con nhìn thấy một cái ao lớn.",
+          "text": "The duck sees blue water.",
+          "vi": "Vịt con nhìn thấy làn nước xanh.",
           "scene": "duck2"
         },
         {
@@ -72,7 +74,71 @@
           "scene": "duck4"
         }
       ],
-      "type": "story"
+      "type": "story",
+      "level": 1,
+      "grammar": "Present simple · can"
+    },
+    {
+      "id": "park",
+      "type": "story",
+      "level": 2,
+      "title": "A Day at the Park",
+      "titleVi": "Một ngày ở công viên",
+      "color": "#63E6BE",
+      "grammar": "Past simple · Comparatives",
+      "pages": [
+        {
+          "text": "Yesterday, Mimi went to the park with her friend Duck.",
+          "vi": "Hôm qua, Mimi đi công viên cùng bạn Vịt.",
+          "scene": "park1"
+        },
+        {
+          "text": "They played with a ball. Duck ran faster than Mimi!",
+          "vi": "Hai bạn chơi bóng. Vịt chạy nhanh hơn Mimi!",
+          "scene": "park2"
+        },
+        {
+          "text": "Then it started to rain. Mimi and Duck were wet.",
+          "vi": "Rồi trời bắt đầu mưa. Mimi và Vịt bị ướt hết.",
+          "scene": "park3"
+        },
+        {
+          "text": "They went home and slept. It was a great day!",
+          "vi": "Hai bạn về nhà và đi ngủ. Đó là một ngày thật tuyệt!",
+          "scene": "park4"
+        }
+      ]
+    },
+    {
+      "id": "fly",
+      "type": "story",
+      "level": 3,
+      "title": "Little Duck Wants to Fly",
+      "titleVi": "Vịt con muốn bay",
+      "color": "#74C0FC",
+      "grammar": "Present perfect · going to · will",
+      "pages": [
+        {
+          "text": "Little Duck has never flown before. Today he is going to try!",
+          "vi": "Vịt con chưa bay bao giờ. Hôm nay cậu ấy sẽ thử!",
+          "scene": "fly1"
+        },
+        {
+          "text": "He climbed up a hill and looked at the sky.",
+          "vi": "Cậu leo lên một ngọn đồi và nhìn lên bầu trời.",
+          "scene": "fly2"
+        },
+        {
+          "text": "He was flapping his wings when the wind came. Whoosh!",
+          "vi": "Cậu đang vỗ cánh thì gió thổi tới. Vù vù!",
+          "scene": "fly3"
+        },
+        {
+          "text": "He flew a little, then fell into the water. Next time, he will fly higher!",
+          "vi": "Cậu bay được một chút, rồi rơi xuống nước. Lần sau, cậu sẽ bay cao hơn!",
+          "scene": "fly4"
+        }
+      ]
     },
     {
       "id": "me1",
@@ -103,7 +169,8 @@
           "vi": "Cảm ơn mọi người!",
           "scene": "t:thanks"
         }
-      ]
+      ],
+      "grammar": "I am · I like"
     },
     {
       "id": "me2",
@@ -115,26 +182,27 @@
       "color": "#FF8FAB",
       "pages": [
         {
-          "text": "Hello, everyone! My name is Bin.",
-          "vi": "Xin chào mọi người! Tên tớ là Bin.",
+          "text": "Hello, everyone! My name is Bin. I am five years old.",
+          "vi": "Xin chào mọi người! Tên tớ là Bin. Tớ năm tuổi.",
           "scene": "t:hello"
         },
         {
-          "text": "I am four years old. I go to kindergarten.",
-          "vi": "Tớ bốn tuổi. Tớ đi học mẫu giáo.",
+          "text": "I go to school every day. Yesterday, I learned a new song.",
+          "vi": "Ngày nào tớ cũng đi học. Hôm qua, tớ học một bài hát mới.",
           "scene": "t:school"
         },
         {
-          "text": "I like red. I like apples too.",
-          "vi": "Tớ thích màu đỏ. Tớ cũng thích táo.",
-          "scene": "t:apple"
+          "text": "My sister is older than me. She is eight.",
+          "vi": "Chị tớ lớn tuổi hơn tớ. Chị ấy tám tuổi.",
+          "scene": "t:family"
         },
         {
-          "text": "I love my family. Thank you for listening!",
-          "vi": "Tớ yêu gia đình tớ. Cảm ơn mọi người đã lắng nghe!",
-          "scene": "t:family"
+          "text": "My favorite food is noodles. Thank you for listening!",
+          "vi": "Món tớ thích nhất là mì. Cảm ơn mọi người đã lắng nghe!",
+          "scene": "t:noodles"
         }
-      ]
+      ],
+      "grammar": "Past simple · Comparatives"
     },
     {
       "id": "me3",
@@ -146,26 +214,27 @@
       "color": "#FF8FAB",
       "pages": [
         {
-          "text": "Good morning, everyone! Let me tell you about me. My name is Bin.",
-          "vi": "Chào buổi sáng mọi người! Để tớ kể về tớ nhé. Tên tớ là Bin.",
+          "text": "Good morning, everyone! Let me tell you about myself. My name is Bin.",
+          "vi": "Chào buổi sáng mọi người! Để tớ kể về bản thân nhé. Tên tớ là Bin.",
           "scene": "t:hello"
         },
         {
-          "text": "I am five years old. I live in Hanoi with my mom and dad.",
-          "vi": "Tớ năm tuổi. Tớ sống ở Hà Nội cùng bố mẹ.",
+          "text": "I have lived in Hanoi since I was a baby. I live with my mom and dad.",
+          "vi": "Tớ đã sống ở Hà Nội từ khi còn bé xíu. Tớ sống cùng bố mẹ.",
           "scene": "t:family"
         },
         {
-          "text": "My favorite color is blue, and my favorite food is noodles.",
-          "vi": "Màu tớ thích nhất là xanh dương, món tớ thích nhất là mì.",
+          "text": "I enjoy cooking with my dad. We often make noodles together.",
+          "vi": "Tớ thích nấu ăn cùng bố. Hai bố con thường cùng nấu mì.",
           "scene": "t:noodles"
         },
         {
-          "text": "When I grow up, I want to be a doctor. Thank you!",
-          "vi": "Lớn lên tớ muốn làm bác sĩ. Cảm ơn mọi người!",
+          "text": "When I grow up, I will be a doctor because I want to help people. Thank you!",
+          "vi": "Lớn lên tớ sẽ làm bác sĩ vì tớ muốn giúp mọi người. Cảm ơn mọi người!",
           "scene": "t:doctor"
         }
-      ]
+      ],
+      "grammar": "Present perfect · will"
     },
     {
       "id": "fruit1",
@@ -196,7 +265,8 @@
           "vi": "Ngon quá!",
           "scene": "t:yummy"
         }
-      ]
+      ],
+      "grammar": "This is · It is"
     },
     {
       "id": "fruit2",
@@ -208,26 +278,27 @@
       "color": "#69DB7C",
       "pages": [
         {
-          "text": "Hello! Today I will talk about fruits.",
-          "vi": "Xin chào! Hôm nay tớ sẽ nói về hoa quả.",
+          "text": "Hello! I want to tell you about fruit.",
+          "vi": "Xin chào! Tớ muốn kể cho các bạn nghe về hoa quả.",
           "scene": "t:basket"
         },
         {
-          "text": "This is a banana. It is long and yellow.",
-          "vi": "Đây là quả chuối. Nó dài và màu vàng.",
+          "text": "This is a banana. It is longer than an orange.",
+          "vi": "Đây là quả chuối. Nó dài hơn quả cam.",
           "scene": "t:banana"
         },
         {
-          "text": "This is an orange. It is round.",
-          "vi": "Đây là quả cam. Nó tròn.",
+          "text": "Yesterday, I ate an orange. It was very sweet.",
+          "vi": "Hôm qua, tớ ăn một quả cam. Nó ngọt lắm.",
           "scene": "t:orange"
         },
         {
-          "text": "I like fruits. Thank you!",
-          "vi": "Tớ thích hoa quả. Cảm ơn mọi người!",
+          "text": "Fruit is good for you. Thank you!",
+          "vi": "Hoa quả tốt cho sức khỏe. Cảm ơn mọi người!",
           "scene": "t:thanks"
         }
-      ]
+      ],
+      "grammar": "Past simple · Comparatives"
     },
     {
       "id": "fruit3",
@@ -239,26 +310,27 @@
       "color": "#69DB7C",
       "pages": [
         {
-          "text": "Hello, everyone! Let me show you my fruit basket.",
-          "vi": "Xin chào mọi người! Để tớ cho các bạn xem giỏ hoa quả của tớ.",
+          "text": "Hello, everyone! I am going to show you my fruit basket.",
+          "vi": "Xin chào mọi người! Tớ sẽ cho các bạn xem giỏ hoa quả của tớ.",
           "scene": "t:basket"
         },
         {
-          "text": "Here is a watermelon. It is green outside and red inside.",
-          "vi": "Đây là quả dưa hấu. Bên ngoài màu xanh, bên trong màu đỏ.",
+          "text": "Have you ever eaten a watermelon? It is green outside and red inside.",
+          "vi": "Các bạn đã bao giờ ăn dưa hấu chưa? Bên ngoài màu xanh, bên trong màu đỏ.",
           "scene": "t:watermelon"
         },
         {
-          "text": "These are grapes. They are small, purple and sweet.",
-          "vi": "Đây là chùm nho. Quả nho nhỏ, màu tím và ngọt.",
+          "text": "These grapes are small and purple. They might be the sweetest fruit in the basket!",
+          "vi": "Những quả nho này nhỏ và màu tím. Có lẽ chúng là quả ngọt nhất trong giỏ!",
           "scene": "t:grapes"
         },
         {
-          "text": "Fruits are good for us. Let's eat more fruits! Thank you!",
-          "vi": "Hoa quả tốt cho chúng ta. Hãy ăn nhiều hoa quả nhé! Cảm ơn mọi người!",
+          "text": "If you eat fruit every day, you will be strong. Thank you!",
+          "vi": "Nếu ăn hoa quả mỗi ngày, các bạn sẽ khỏe mạnh. Cảm ơn mọi người!",
           "scene": "t:basket"
         }
-      ]
+      ],
+      "grammar": "have ever · might · if"
     },
     {
       "id": "animal1",
@@ -289,7 +361,8 @@
           "vi": "Tạm biệt!",
           "scene": "t:bye"
         }
-      ]
+      ],
+      "grammar": "This is · I love"
     },
     {
       "id": "animal2",
@@ -301,26 +374,27 @@
       "color": "#FFA94D",
       "pages": [
         {
-          "text": "Hello! I will talk about farm animals.",
-          "vi": "Xin chào! Tớ sẽ nói về các con vật ở trang trại.",
+          "text": "Hello! Last weekend, I visited a farm.",
+          "vi": "Xin chào! Cuối tuần trước, tớ đến thăm một trang trại.",
           "scene": "t:farm"
         },
         {
-          "text": "This is a cow. It says moo.",
-          "vi": "Đây là con bò. Nó kêu ò ò.",
+          "text": "I saw a big cow. It said moo!",
+          "vi": "Tớ thấy một con bò to. Nó kêu ò ò!",
           "scene": "t:cow"
         },
         {
-          "text": "This is a pig. It is pink.",
-          "vi": "Đây là con lợn. Nó màu hồng.",
+          "text": "I saw a pink pig too. It was smaller than the cow.",
+          "vi": "Tớ cũng thấy một con lợn hồng. Nó nhỏ hơn con bò.",
           "scene": "t:pig"
         },
         {
-          "text": "I love animals. Thank you!",
-          "vi": "Tớ yêu các con vật. Cảm ơn mọi người!",
+          "text": "I liked the animals a lot. Thank you!",
+          "vi": "Tớ rất thích các con vật. Cảm ơn mọi người!",
           "scene": "t:thanks"
         }
-      ]
+      ],
+      "grammar": "Past simple · Comparatives"
     },
     {
       "id": "animal3",
@@ -332,40 +406,44 @@
       "color": "#FFA94D",
       "pages": [
         {
-          "text": "Hello, everyone! Today I want to talk about my favorite animal.",
-          "vi": "Xin chào mọi người! Hôm nay tớ muốn nói về con vật tớ thích nhất.",
+          "text": "Hello, everyone! Today I am going to talk about my favorite animal.",
+          "vi": "Xin chào mọi người! Hôm nay tớ sẽ nói về con vật tớ thích nhất.",
           "scene": "t:hello"
         },
         {
-          "text": "It is an elephant. It is very big and gray.",
-          "vi": "Đó là con voi. Nó rất to và màu xám.",
+          "text": "It is an elephant. It is the biggest animal I have ever seen.",
+          "vi": "Đó là con voi. Đó là con vật to nhất tớ từng thấy.",
           "scene": "t:elephant"
         },
         {
-          "text": "It has a long nose and big ears.",
-          "vi": "Nó có cái vòi dài và đôi tai to.",
+          "text": "It has a long nose and big ears. It can carry heavy things.",
+          "vi": "Nó có cái vòi dài và đôi tai to. Nó có thể mang vác đồ nặng.",
           "scene": "t:elephant2"
         },
         {
-          "text": "Elephants are kind and smart. Thank you for listening!",
-          "vi": "Voi rất hiền và thông minh. Cảm ơn mọi người đã lắng nghe!",
+          "text": "Elephants are kind and clever. We should help them. Thank you!",
+          "vi": "Voi rất hiền và thông minh. Chúng ta nên bảo vệ chúng. Cảm ơn mọi người!",
           "scene": "t:thanks"
         }
-      ]
+      ],
+      "grammar": "going to · superlative · should"
     }
   ],
   "levels": {
     "1": {
-      "label": "🌱 Level 1",
-      "desc": "Mỗi trang 1 câu ngắn"
+      "label": "⭐ Starters",
+      "cefr": "Pre-A1",
+      "desc": "Pre-A1 · câu ngắn, thì hiện tại"
     },
     "2": {
-      "label": "🌿 Level 2",
-      "desc": "Mỗi trang 2 câu"
+      "label": "⭐⭐ Movers",
+      "cefr": "A1",
+      "desc": "A1 · quá khứ, so sánh hơn"
     },
     "3": {
-      "label": "🌳 Level 3",
-      "desc": "Đoạn dài, có câu nối"
+      "label": "⭐⭐⭐ Flyers",
+      "cefr": "A2",
+      "desc": "A2 · tương lai, hiện tại hoàn thành"
     }
   }
 }

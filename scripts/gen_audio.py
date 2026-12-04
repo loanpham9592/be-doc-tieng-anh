@@ -64,23 +64,40 @@ def main():
         data = json.load(f)
     pipe = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
     speed = data.get("speed", 1.0)
+    # reuse audio + timings of pages whose text did not change
+    old = {}
+    try:
+        with open(os.path.join(APP, "stories.json"), encoding="utf-8") as f:
+            for st in json.load(f)["stories"]:
+                for i, pg in enumerate(st["pages"]):
+                    old[(st["id"], i)] = pg
+    except (OSError, ValueError, KeyError):
+        pass
 
     for key in data["voices"]:
         voice = data["voices"][key]["id"]
         for fb_key in data["feedback"]:
-            audio, _ = synth(pipe, data["feedback"][fb_key], voice, 0.95)
-            write_mp3(audio, os.path.join(APP, "audio", "feedback", key, fb_key + ".mp3"))
+            out = os.path.join(APP, "audio", "feedback", key, fb_key + ".mp3")
+            if not os.path.exists(out):
+                audio, _ = synth(pipe, data["feedback"][fb_key], voice, 0.95)
+                write_mp3(audio, out)
 
         for story in data["stories"]:
-            audio, _ = synth(pipe, story["title"], voice, speed)
-            write_mp3(audio, os.path.join(APP, "audio", story["id"], key, "title.mp3"))
+            out = os.path.join(APP, "audio", story["id"], key, "title.mp3")
+            if not os.path.exists(out):
+                audio, _ = synth(pipe, story["title"], voice, speed)
+                write_mp3(audio, out)
             for i, page in enumerate(story["pages"]):
                 page.setdefault("timings", {})
+                prev = old.get((story["id"], i))
                 # one file per speed (Web Audio can't slow down without changing pitch)
                 for sk, factor in SPEEDS.items():
                     suffix = "" if sk == "normal" else "_" + sk
                     path = os.path.join(APP, "audio", story["id"], key, "p%d%s.mp3" % (i + 1, suffix))
                     tkey = key + suffix
+                    if prev and prev["text"] == page["text"] and tkey in prev.get("timings", {}) and os.path.exists(path):
+                        page["timings"][tkey] = prev["timings"][tkey]
+                        continue
                     audio, words = synth(pipe, page["text"], voice, speed * factor)
                     write_mp3(audio, path)
                     page["timings"][tkey] = words
