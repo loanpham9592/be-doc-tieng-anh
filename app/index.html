@@ -42,15 +42,15 @@
       <div class="tools">
         <button id="btnVoice" class="pill" aria-label="Đổi giọng cô / thầy"></button>
         <button id="btnSpeed" class="pill" aria-label="Tốc độ đọc"></button>
-        <button id="btnVi" class="pill" aria-label="Dịch sang tiếng Việt">🇻🇳 Dịch</button>
+        <button id="btnVi" class="pill" aria-label="Dịch sang tiếng Việt">🇻🇳 <span class="lbl">Dịch</span></button>
+        <button id="btnAuto" class="pill" aria-label="Tự chạy cả bài hoặc từng trang"></button>
       </div>
     </header>
     <div id="scene" class="scene"></div>
     <div class="pager"><div id="dots" class="dots"></div><span id="pageNo" class="pageno"></span></div>
     <div id="listenBanner" class="listen-banner hidden">🎙️ Cô đang nghe… Bé đọc to nhé!</div>
-    <div class="textbox">
+    <div id="textbox" class="textbox">
       <p id="text" class="text"></p>
-      <p id="vi" class="vi hidden"></p>
     </div>
     <div id="result" class="result hidden"></div>
     <footer class="controls">

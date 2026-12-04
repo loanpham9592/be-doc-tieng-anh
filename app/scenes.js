@@ -122,6 +122,33 @@
       '<text x="' + (x + 12) + '" y="' + (y + 26) + '" font-size="22" font-family="Fredoka, sans-serif" font-weight="700" fill="#E8590C">' + text + '</text></g>';
   }
 
+
+  // ---------- Movers / Flyers story helpers ----------
+  function tree(x, y) {
+    return '<rect x="' + (x - 8) + '" y="' + (y - 50) + '" width="16" height="55" rx="5" fill="#A0522D"/>' +
+      '<g class="sway"><circle cx="' + x + '" cy="' + (y - 75) + '" r="38" fill="#51CF66"/><circle cx="' + (x - 25) + '" cy="' + (y - 55) + '" r="24" fill="#40C057"/>' +
+      '<circle cx="' + (x + 26) + '" cy="' + (y - 56) + '" r="24" fill="#40C057"/><circle cx="' + (x - 10) + '" cy="' + (y - 85) + '" r="5" fill="#FF6B6B"/><circle cx="' + (x + 14) + '" cy="' + (y - 70) + '" r="5" fill="#FF6B6B"/></g>';
+  }
+  function rainSky() {
+    var s = '<defs><linearGradient id="skyR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A9BB0"/><stop offset="1" stop-color="#C9D3DD"/></linearGradient></defs>' +
+      '<rect width="400" height="260" fill="url(#skyR)"/>' +
+      '<g fill="#6C7A89"><ellipse cx="110" cy="45" rx="60" ry="24"/><circle cx="85" cy="32" r="24"/><circle cx="125" cy="25" r="28"/>' +
+      '<ellipse cx="290" cy="50" rx="70" ry="26"/><circle cx="270" cy="34" r="26"/><circle cx="315" cy="30" r="30"/></g>';
+    for (var i = 0; i < 26; i++) {
+      var x = (i * 47) % 400 + 8, y = 70 + (i * 37) % 120;
+      s += '<line class="rain" style="animation-delay:' + ((i % 7) * 0.13).toFixed(2) + 's" x1="' + x + '" y1="' + y + '" x2="' + (x - 5) + '" y2="' + (y + 14) + '" stroke="#4DABF7" stroke-width="3" stroke-linecap="round"/>';
+    }
+    return s;
+  }
+  function hill() { return '<path d="M40 262 Q200 60 360 262Z" fill="#69DB7C"/><path d="M110 262 Q200 130 290 262Z" fill="#51CF66" opacity=".6"/>'; }
+  function wind(y, d) {
+    return '<path class="gust" style="animation-delay:' + d + 's" d="M20 ' + y + ' q40 -14 80 0 t80 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>';
+  }
+  function speedLines(x, y) {
+    return '<g stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"><line x1="' + x + '" y1="' + y + '" x2="' + (x - 36) + '" y2="' + y + '"/>' +
+      '<line x1="' + (x + 4) + '" y1="' + (y + 18) + '" x2="' + (x - 30) + '" y2="' + (y + 18) + '"/></g>';
+  }
+
   var S = {
     mimi1: function () { return sky() + grass() + flower(60, 200, '#FF8FAB') + flower(340, 205, '#B197FC') + flower(310, 222, '#FFA94D') + cat(200, 200, 1.15); },
     mimi2: function () { return sky() + grass() + flower(40, 215, '#FF8FAB') + cat(120, 200, 1.05) + ball(290, 200, 'bounce') +
@@ -136,7 +163,19 @@
     duck3: function () { return sky() + grass() + pond(200, 212, 170, 42) + reed(40, 212) + reed(365, 205) + drops(200, 200) + duck(200, 205, 1.1, 'normal', 'float') +
       '<text class="pop" x="40" y="100" font-size="30" font-family="Fredoka, sans-serif" font-weight="700" fill="#1971C2">Splash!</text>'; },
     duck4: function () { return sky(true) + '<path d="M0 200 Q100 185 200 198 T400 192 V260 H0Z" fill="#2B8A3E"/>' + pond(260, 225, 120, 26) +
-      duck(150, 210, 1.15, 'sleep', 'breathe') + zzz(185, 140); }
+      duck(150, 210, 1.15, 'sleep', 'breathe') + zzz(185, 140); },
+    park1: function () { return sky() + grass() + tree(60, 200) + tree(350, 195) + flower(150, 222, '#FF8FAB') + cat(160, 200, 0.9) + duck(265, 200, 0.95, 'normal', 'waddle'); },
+    park2: function () { return sky() + grass() + tree(370, 195) + cat(90, 205, 0.85) + speedLines(205, 175) + duck(250, 198, 0.9, 'normal', 'waddle') + ball(330, 215, 'bounce'); },
+    park3: function () { return rainSky() + grass() + tree(340, 200) + cat(140, 205, 0.9, 'normal', 'wiggle') + duck(250, 205, 0.9, 'normal', 'breathe'); },
+    park4: function () { return sky(true) + '<path d="M0 200 Q100 185 200 198 T400 192 V260 H0Z" fill="#2B8A3E"/>' +
+      cat(140, 210, 0.95, 'happy', 'breathe') + duck(270, 212, 0.95, 'sleep', 'breathe') + zzz(185, 120) + heart(330, 120, 0.5); },
+    fly1: function () { return sky() + grass() + flower(70, 205, '#FFA94D') + duck(200, 195, 1.25, 'normal', 'waddle') + speech(250, 75, 'Fly!'); },
+    fly2: function () { return sky() + hill() + flower(110, 235, '#FF8FAB') + flower(300, 238, '#B197FC') + duck(205, 112, 0.8, 'normal', 'bob') +
+      '<text class="pop" x="250" y="60" font-size="34" fill="#1971C2">?</text>'; },
+    fly3: function () { return sky() + hill() + wind(70, 0) + wind(140, 0.6) + wind(200, 1.2) + duck(200, 95, 0.85, 'normal', 'float') +
+      '<text class="pop" x="250" y="55" font-size="28" font-family="Fredoka, sans-serif" font-weight="700" fill="#1971C2">Whoosh!</text>'; },
+    fly4: function () { return sky() + grass() + pond(200, 212, 170, 42) + reed(40, 212) + reed(365, 205) + drops(200, 200) + duck(200, 205, 1.05, 'happy', 'float') +
+      heart(120, 110, 0) + heart(290, 100, 0.7); }
   };
 
   var uid = 0;
