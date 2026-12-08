@@ -1,0 +1,26 @@
+{
+  "name": "Bé Đọc Tiếng Anh",
+  "short_name": "Bé Đọc",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF4D6",
+  "theme_color": "#FFF4D6",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "./",
+  "scope": "./",
+  "lang": "vi",
+  "description": "Truyện, thuyết trình và ngữ pháp tiếng Anh cho bé, có giọng đọc và chấm điểm khi bé đọc."
+}

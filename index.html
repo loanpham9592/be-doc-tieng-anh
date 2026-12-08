@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Bé Đọc">
+  <meta name="theme-color" content="#FFF4D6">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" href="icon.png">
+  <title>Bé Đọc Tiếng Anh</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <section id="home" class="screen active">
+    <header class="home-head">
+      <div class="toprow">
+        <button id="meBtn" class="tbtn me" aria-label="Đổi bé"></button>
+        <button id="voiceBtn" class="tbtn" aria-label="Đổi giọng cô / thầy"></button>
+        <button id="tabLog" class="tbtn" aria-label="Bé đã đọc">🏆</button>
+        <button id="todayBtn" class="tbtn today" aria-label="Hôm nay bé học gì">📅</button>
+        <button id="shareBtn" class="tbtn" aria-label="Chia sẻ app cho bạn bè">📤</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab" data-tab="story">📖 Truyện</button>
+        <button class="tab" data-tab="talk">🎤 Thuyết trình</button>
+        <button class="tab" data-tab="gram">✏️ Ngữ pháp</button>
+      </div>
+      <div id="levels" class="levels hidden"></div>
+      <div id="shelfHead" class="shelfhead"></div>
+    </header>
+    <div id="homeScroll" class="homescroll">
+      <div id="shelf" class="shelf"></div>
+      <div class="donate">
+        <button id="donateBtn" class="donbtn">☕ Tặng mình một ly cà phê</button>
+        <p class="ver">Phiên bản <span id="ver"></span></p>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="reader" class="screen">
+    <header class="rhead">
+      <button id="btnHome" class="round" aria-label="Về trang chủ">🏠</button>
+      <div class="tools">
+        <button id="btnVoice" class="pill" aria-label="Đổi giọng cô / thầy"></button>
+        <button id="btnSpeed" class="pill" aria-label="Tốc độ đọc"></button>
+        <button id="btnVi" class="pill" aria-label="Dịch sang tiếng Việt">🇻🇳 <span class="lbl">Dịch</span></button>
+        <button id="btnRestart" class="pill" aria-label="Đọc lại từ đầu">⏮ <span class="lbl">Từ đầu</span></button>
+        <button id="btnAuto" class="pill" aria-label="Tự chạy cả bài hoặc từng trang"></button>
+      </div>
+    </header>
+    <div id="scene" class="scene"></div>
+    <div class="pager"><div id="dots" class="dots"></div><span id="pageNo" class="pageno"></span></div>
+    <div id="listenBanner" class="listen-banner hidden">🎙️ Cô đang nghe… Bé đọc to nhé!</div>
+    <div id="textbox" class="textbox">
+      <p id="text" class="text"></p>
+    </div>
+    <div id="result" class="result hidden"></div>
+    <footer class="controls">
+      <button id="btnPrev" class="round" aria-label="Trang trước">◀</button>
+      <button id="btnListen" class="big listen">🔊<span>Nghe</span></button>
+      <button id="btnRead" class="big readit">🎤<span>Bé đọc</span></button>
+      <button id="btnNext" class="round" aria-label="Trang sau">▶</button>
+    </footer>
+  </section>
+
+  
+  <section id="gram" class="screen">
+    <header class="rhead">
+      <button id="gHome" class="round" aria-label="Về trang chủ">🏠</button>
+      <div class="gprog"><div id="gBar" class="gbar"><i></i></div><span id="gStep" class="pageno"></span></div>
+      <button id="gVi" class="pill" aria-label="Dịch">🇻🇳</button>
+    </header>
+    <div id="gBody" class="gbody"></div>
+    <div id="gBanner" class="listen-banner hidden">🎙️ Cô đang nghe… Bé nói to nhé!</div>
+    <div id="gResult" class="result hidden"></div>
+    <footer id="gFoot" class="controls"></footer>
+  </section>
+
+  
+  <section id="log" class="screen">
+    <header class="rhead">
+      <button id="btnLogBack" class="round" aria-label="Về trang chủ">🏠</button>
+      <h1 class="logtitle">🏆 Bé đã đọc</h1>
+      <span style="width:54px"></span>
+    </header>
+    <div id="logBody" class="logbody"></div>
+  </section>
+
+  <div id="confetti" class="confetti"></div>
+
+  <script src="version.js"></script>
+  <script src="scenes.js"></script>
+  <script src="talkscenes.js"></script>
+  <script src="app.js"></script>
+  <script src="grammar.js"></script>
+  <script src="rewards.js"></script>
+  <script src="games.js"></script>
+</body>
+</html>
